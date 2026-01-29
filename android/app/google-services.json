@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "343154236184",
+    "project_id": "behaviorboard",
+    "storage_bucket": "behaviorboard.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:343154236184:android:32f26a30800fbcb344dc6d",
+        "android_client_info": {
+          "package_name": "com.example.behaviorboard"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA1cyy6pU0X-rMJZb3KWcF9_A8rZYxw1PY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
