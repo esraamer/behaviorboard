@@ -72,7 +72,7 @@ class BehaviorTrackerScreen extends StatelessWidget {
     final eventService = EventService();
     final trackerSubtitleStyle =
         Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Colors.white.withValues(alpha: 0.85),
+              color: Colors.white.withOpacity(0.85),
             );
     final trackerTitle = '${classModel.className} - Tracking';
 
@@ -116,7 +116,7 @@ class BehaviorTrackerScreen extends StatelessWidget {
                     Icons.people_outline,
                     size: 80,
                     color:
-                        Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+                        Theme.of(context).colorScheme.primary.withOpacity(0.3),
                   ),
                   const SizedBox(height: 24),
                   Text(

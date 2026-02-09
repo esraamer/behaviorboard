@@ -197,7 +197,7 @@ class StudentListScreen extends StatelessWidget {
                     Icons.people_outline,
                     size: 80,
                     color:
-                        Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+                        Theme.of(context).colorScheme.primary.withOpacity(0.3),
                   ),
                   const SizedBox(height: 24),
                   Text(
@@ -257,6 +257,7 @@ class StudentListScreen extends StatelessWidget {
         icon: const Icon(Icons.add),
         label: const Text('Add Student'),
       ),
+   
     );
   }
 }

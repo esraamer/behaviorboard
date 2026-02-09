@@ -126,7 +126,7 @@ class StudentProjectorScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
+                color: Colors.white.withOpacity(0.2),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Row(
@@ -193,7 +193,7 @@ class StudentProjectorScreen extends StatelessWidget {
           Icon(
             Icons.people_outline,
             size: 80,
-            color: Theme.of(context).colorScheme.primary..withValues(alpha: 0.3),
+            color: Theme.of(context).colorScheme.primary
           ),
           const SizedBox(height: 16),
           Text(
@@ -260,7 +260,7 @@ class StudentProjectorScreen extends StatelessWidget {
             trailing: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: student.getStatusColor().withValues(alpha: 0.2),
+                color: student.getStatusColor().withOpacity(0.2),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: student.getStatusColor(),

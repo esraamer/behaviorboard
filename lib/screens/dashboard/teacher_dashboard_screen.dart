@@ -8,6 +8,11 @@ import '../../models/rule_config_model.dart';
 import '../../services/student_service.dart';
 import '../../services/event_service.dart';
 import '../../services/rules_service.dart';
+import '../schedule/weekly_schedule_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+
+
 
 class TeacherDashboardScreen extends StatelessWidget {
   final ClassModel classModel;
@@ -42,6 +47,89 @@ class TeacherDashboardScreen extends StatelessWidget {
           ],
         ),
       ),
+      drawer: Drawer(
+child: ListView(
+  padding: EdgeInsets.zero,
+  children: [
+    const DrawerHeader(
+      decoration: BoxDecoration(),
+      child: Align(
+        alignment: Alignment.bottomLeft,
+        child: Text(
+          'BehaviorBoard',
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+        ),
+      ),
+    ),
+
+    ListTile(
+      leading: const Icon(Icons.dashboard_outlined),
+      title: const Text('Dashboard'),
+      onTap: () => Navigator.of(context).pop(),
+    ),
+
+    ListTile(
+      leading: const Icon(Icons.calendar_month_outlined),
+      title: const Text('Schedule'),
+      onTap: () {
+        Navigator.of(context).pop();
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const WeeklyScheduleScreen()),
+        );
+      },
+    ),
+
+    const Divider(),
+
+    ListTile(
+      leading: const Icon(Icons.person_outline),
+      title: const Text('Profile'),
+      onTap: () {
+        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Profile coming soon')),
+        );
+      },
+    ),
+
+    ListTile(
+      leading: const Icon(Icons.class_outlined),
+      title: const Text('Classes'),
+      onTap: () {
+        Navigator.of(context).pop();
+        // We'll wire this to ClassesScreen next.
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Go to Classes screen next')),
+        );
+      },
+    ),
+
+    ListTile(
+      leading: const Icon(Icons.settings_outlined),
+      title: const Text('Settings'),
+      onTap: () {
+        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Settings coming soon')),
+        );
+      },
+    ),
+
+    const Divider(),
+
+    ListTile(
+      leading: const Icon(Icons.logout),
+      title: const Text('Logout'),
+      onTap: () async {
+        Navigator.of(context).pop();
+        await FirebaseAuth.instance.signOut();
+      },
+    ),
+  ],
+),
+
+),
+
       body: StreamBuilder<List<StudentModel>>(
         stream: studentService.getStudentsForClass(classModel.id),
         builder: (context, studentSnapshot) {

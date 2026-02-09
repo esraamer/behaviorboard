@@ -1,13 +1,19 @@
+// File: lib/screens/classes/classes_screen.dart
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-
 import '../../models/class_model.dart';
 import '../../services/class_service.dart';
 import 'add_class_dialog.dart';
-import 'class_details_screen.dart';
+
 
 class ClassesScreen extends StatelessWidget {
-  const ClassesScreen({super.key});
+  final void Function(ClassModel classModel) onOpenClass;
+
+  const ClassesScreen({
+    super.key,
+    required this.onOpenClass,
+  });
+
 
   Future<void> _logout(BuildContext context) async {
     final shouldLogout = await showDialog<bool>(
@@ -40,13 +46,7 @@ class ClassesScreen extends StatelessWidget {
     );
   }
 
-  void _openClassDetails(BuildContext context, ClassModel classModel) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => ClassDetailsScreen(classModel: classModel),
-      ),
-    );
-  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -78,35 +78,42 @@ class ClassesScreen extends StatelessWidget {
             child: StreamBuilder<List<ClassModel>>(
               stream: classService.watchMyClasses(),
               builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(
-                    child: CircularProgressIndicator(),
+                if (snapshot.hasError) {
+                  // ✅ This is the key: we want to see the REAL reason (permission denied / index / etc.)
+                  debugPrint('Classes stream ERROR: ${snapshot.error}');
+
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.error_outline,
+                            size: 48,
+                            color: Colors.red,
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'Error loading classes',
+                            style: Theme.of(context).textTheme.titleMedium,
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            snapshot.error.toString(),
+                            style: Theme.of(context).textTheme.bodySmall,
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                    ),
                   );
                 }
 
-                if (snapshot.hasError) {
-                  return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.error_outline,
-                          size: 48,
-                          color: Colors.red,
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'Error loading classes',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          snapshot.error.toString(),
-                          style: Theme.of(context).textTheme.bodySmall,
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(
+                    child: CircularProgressIndicator(),
                   );
                 }
 
@@ -123,7 +130,7 @@ class ClassesScreen extends StatelessWidget {
                           color: Theme.of(context)
                               .colorScheme
                               .primary
-                              .withValues(alpha: 0.3),
+                              .withOpacity(0.3),
                         ),
                         const SizedBox(height: 24),
                         Text(
@@ -140,6 +147,7 @@ class ClassesScreen extends StatelessWidget {
                               Theme.of(context).textTheme.bodyMedium?.copyWith(
                                     color: Colors.grey,
                                   ),
+                          textAlign: TextAlign.center,
                         ),
                       ],
                     ),
@@ -174,7 +182,8 @@ class ClassesScreen extends StatelessWidget {
                           'Grade ${classItem.grade}${classItem.section.isNotEmpty ? ' - ${classItem.section}' : ''}',
                         ),
                         trailing: const Icon(Icons.chevron_right),
-                        onTap: () => _openClassDetails(context, classItem),
+                        onTap: () => onOpenClass(classItem),
+
                       ),
                     );
                   },

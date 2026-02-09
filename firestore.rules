@@ -1,0 +1,109 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------- BEHAVIOR SESSIONS ----------------
+match /behavior_sessions/{sessionId} {
+
+  allow create: if request.auth != null
+    && request.resource.data.teacherId == request.auth.uid;
+
+  allow read: if request.auth != null
+    && resource.data.teacherId == request.auth.uid;
+
+  // ✅ Allow updates by owner even if teacherId is NOT included in the request.
+  // ✅ If teacherId IS included, it must match the existing one.
+  allow update: if request.auth != null
+    && resource.data.teacherId == request.auth.uid
+    && (
+      !request.resource.data.keys().hasAny(['teacherId'])
+      || request.resource.data.teacherId == resource.data.teacherId
+    );
+
+  allow delete: if request.auth != null
+    && resource.data.teacherId == request.auth.uid;
+}
+
+
+
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Read the parent class document (for subcollections)
+    function classDoc(classId) {
+      return get(/databases/$(database)/documents/classes/$(classId));
+    }
+
+    function isClassOwner(classId) {
+      let c = classDoc(classId);
+      return isSignedIn()
+        && c != null
+        && c.data != null
+        && c.data.ownerId == request.auth.uid;
+    }
+
+    // ---------------- CLASSES ----------------
+    match /classes/{classId} {
+
+      // Create: creator must set themselves as ownerId
+      allow create: if isSignedIn()
+        && request.resource.data.ownerId == request.auth.uid;
+
+      // For the class doc itself, do NOT call get() on itself.
+      allow read, update, delete: if isSignedIn()
+        && resource.data.ownerId == request.auth.uid;
+
+      // -------------- SUBCOLLECTIONS --------------
+
+      match /students/{studentId} {
+        allow read, write: if isClassOwner(classId);
+      }
+
+      match /behaviors/{behaviorId} {
+        allow read, write: if isClassOwner(classId);
+      }
+
+      match /logs/{logId} {
+        allow create, read: if isClassOwner(classId);
+        allow update, delete: if false;
+      }
+
+      match /rules/{ruleDoc=**} {
+        allow read, write: if isClassOwner(classId);
+      }
+
+      match /sessions/{sessionId} {
+        allow read, write: if isClassOwner(classId);
+
+        match /events/{eventId} {
+          allow read, write: if isClassOwner(classId);
+        }
+      }
+
+      match /publicView/{docId} {
+        allow read: if resource.data.isShared == true || isClassOwner(classId);
+        allow write: if isClassOwner(classId);
+      }
+    }
+
+    // ---------------- USERS (PROFILE + SCHEDULE) ----------------
+// ---------------- USERS ----------------
+match /users/{userId} {
+  // Optional: keep user profile private
+  allow read, write: if request.auth != null && request.auth.uid == userId;
+
+  // Schedule under the user
+  match /schedule/{slotId} {
+    allow read, write: if request.auth != null && request.auth.uid == userId;
+  }
+}
+
+
+    // ---------------- DEFAULT DENY ----------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

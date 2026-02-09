@@ -1,7 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-
-import '../classes/classes_screen.dart';
+import '../shell/app_shell.dart';
 import 'login_screen.dart';
 
 class AuthGate extends StatelessWidget {
@@ -21,7 +20,8 @@ class AuthGate extends StatelessWidget {
 
         // Logged in
         if (snapshot.hasData) {
-          return const ClassesScreen();
+          return const AppShell();
+
         }
 
         // Not logged in

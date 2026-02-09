@@ -1,3 +1,4 @@
+// File: lib/screens/behaviors/behavior_setup_screen.dart
 import 'package:flutter/material.dart';
 
 import '../../models/behavior_model.dart';
@@ -7,10 +8,7 @@ import '../../services/behavior_service.dart';
 class BehaviorSetupScreen extends StatefulWidget {
   final ClassModel classModel;
 
-  const BehaviorSetupScreen({
-    super.key,
-    required this.classModel,
-  });
+  const BehaviorSetupScreen({super.key, required this.classModel});
 
   @override
   State<BehaviorSetupScreen> createState() => _BehaviorSetupScreenState();
@@ -51,20 +49,14 @@ class _BehaviorSetupScreenState extends State<BehaviorSetupScreen> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                value: type,
+                initialValue: type,
                 decoration: const InputDecoration(
                   labelText: 'Type',
                   border: OutlineInputBorder(),
                 ),
                 items: const [
-                  DropdownMenuItem(
-                    value: 'positive',
-                    child: Text('Positive'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'negative',
-                    child: Text('Negative'),
-                  ),
+                  DropdownMenuItem(value: 'positive', child: Text('Positive')),
+                  DropdownMenuItem(value: 'negative', child: Text('Negative')),
                 ],
                 onChanged: (value) => type = value ?? 'positive',
               ),
@@ -116,15 +108,15 @@ class _BehaviorSetupScreenState extends State<BehaviorSetupScreen> {
           points: int.parse(pointsController.text),
         );
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Behavior added')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text('Behavior added')));
         }
       } catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error adding behavior: $e')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('Error adding behavior: $e')));
         }
       }
     }
@@ -133,10 +125,7 @@ class _BehaviorSetupScreenState extends State<BehaviorSetupScreen> {
     pointsController.dispose();
   }
 
-  Future<void> _toggleBehavior(
-    BehaviorModel behavior,
-    bool isActive,
-  ) async {
+  Future<void> _toggleBehavior(BehaviorModel behavior, bool isActive) async {
     try {
       await _behaviorService.setBehaviorActive(
         classId: widget.classModel.id,
@@ -145,9 +134,9 @@ class _BehaviorSetupScreenState extends State<BehaviorSetupScreen> {
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error updating behavior: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error updating behavior: $e')));
       }
     }
   }
@@ -157,9 +146,7 @@ class _BehaviorSetupScreenState extends State<BehaviorSetupScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Delete Behavior'),
-        content: Text(
-          'Delete "${behavior.title}"? This cannot be undone.',
-        ),
+        content: Text('Delete "${behavior.title}"? This cannot be undone.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -167,9 +154,7 @@ class _BehaviorSetupScreenState extends State<BehaviorSetupScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.red,
-            ),
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
             child: const Text('Delete'),
           ),
         ],
@@ -183,9 +168,9 @@ class _BehaviorSetupScreenState extends State<BehaviorSetupScreen> {
           behaviorId: behavior.id,
         );
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Behavior deleted')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text('Behavior deleted')));
         }
       } catch (e) {
         if (mounted) {
@@ -200,9 +185,7 @@ class _BehaviorSetupScreenState extends State<BehaviorSetupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Behaviors - ${widget.classModel.className}'),
-      ),
+      appBar: AppBar(title: Text('Behaviors - ${widget.classModel.className}')),
       body: StreamBuilder<List<BehaviorModel>>(
         stream: _behaviorService.watchBehaviors(widget.classModel.id),
         builder: (context, snapshot) {
@@ -226,24 +209,23 @@ class _BehaviorSetupScreenState extends State<BehaviorSetupScreen> {
                   Icon(
                     Icons.emoji_events_outlined,
                     size: 80,
-                    color: Theme.of(context)
-                        .colorScheme
-                        .primary
-                        .withValues(alpha: 0.3),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.primary.withOpacity(0.3),
                   ),
                   const SizedBox(height: 16),
                   Text(
                     'No behaviors yet',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: Colors.grey,
-                        ),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.titleLarge?.copyWith(color: Colors.grey),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Tap + to add your first behavior',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Colors.grey,
-                        ),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(color: Colors.grey),
                   ),
                 ],
               ),
@@ -255,15 +237,17 @@ class _BehaviorSetupScreenState extends State<BehaviorSetupScreen> {
             itemCount: behaviors.length,
             itemBuilder: (context, index) {
               final behavior = behaviors[index];
-              final typeLabel =
-                  behavior.type == 'positive' ? 'Positive' : 'Negative';
-              final typeColor =
-                  behavior.type == 'positive' ? Colors.green : Colors.red;
+              final typeLabel = behavior.type == 'positive'
+                  ? 'Positive'
+                  : 'Negative';
+              final typeColor = behavior.type == 'positive'
+                  ? Colors.green
+                  : Colors.red;
 
               return Card(
                 child: ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: typeColor.withValues(alpha: 0.15),
+                    backgroundColor: typeColor.withOpacity(0.15),
                     child: Icon(
                       behavior.type == 'positive'
                           ? Icons.add_reaction
